@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.2](https://github.com/AtaCanYmc/who-is-that-pykemon/compare/v1.5.1...v1.5.2) (2026-12-02)
+
+
+### Documentation
+
+* add AGENTS.md for project overview and setup instructions ([59ad53b](https://github.com/AtaCanYmc/who-is-that-pykemon/commit/59ad53b2a0bb92e3ff17d264e19ef0ad02cbbd57))
+
 ## [1.5.1](https://github.com/AtaCanYmc/who-is-that-pykemon/compare/v1.5.0...v1.5.1) (2026-11-18)
 
 

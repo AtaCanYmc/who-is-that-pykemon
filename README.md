@@ -37,36 +37,7 @@ Asynchronous video synthesis engine and Progressive Web App that generates Pokem
 
 ## System Architecture
 
-```mermaid
-flowchart TD
-    subgraph Frontend["Frontend (React 18 / Vite PWA)"]
-        UI_A["Photo Capture or Upload"] --> UI_B["Live SVG Badge Preview"]
-        UI_B --> UI_C["Submit Job (POST /api/jobs)"]
-        UI_C --> UI_D["Poll Job State (GET /api/jobs/:id)"]
-        UI_D --> UI_E["Preview Video Player"]
-        UI_E --> UI_F["Download MP4 or Web Share"]
-    end
-
-    subgraph Backend["Backend (FastAPI Engine)"]
-        UI_C --> BE_A["Input Validator & MIME Check"]
-        BE_A --> BE_B["Asynchronous Job Queue"]
-
-        subgraph Pipeline["Inference & Video Pipeline"]
-            BE_B --> CV_A["rembg (u2net ONNX Session)"]
-            CV_A --> CV_B["Alpha Mask Solidification"]
-            CV_B --> CV_C["Jet-Black Silhouette (#000000)"]
-            CV_B --> CV_D["Full-Color RGBA Character"]
-            CV_C & CV_D --> MV_A["MoviePy Video Compositor"]
-            MV_B["Background & Audio Assets"] --> MV_A
-            MV_A --> MV_C["Render 1920x1080 24fps MP4"]
-        end
-
-        MV_C --> BE_C["Job Marked Complete"]
-        BE_C --> UI_D
-        UI_F --> BE_D["Stream MP4 (RFC 5987 Headers)"]
-        BE_D --> GC["Background GC Worker (15m Purge)"]
-    end
-```
+![Who is That Pykemon System Architecture](docs/images/architecture.svg)
 
 ## Quick Start (Docker)
 

@@ -207,7 +207,9 @@ def generate_reveal_video(
     )
 
     # 5. Name Text Overlay Clip (3.3s – 6.77s)
-    text_np = render_reveal_text_layer(person_name, VIDEO_WIDTH, VIDEO_HEIGHT, theme=theme)
+    text_np = render_reveal_text_layer(
+        person_name, VIDEO_WIDTH, VIDEO_HEIGHT, theme=theme, font_style=font_style
+    )
     text_clip = (
         ImageClip(text_np, transparent=True)
         .set_start(SILHOUETTE_DURATION)

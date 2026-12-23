@@ -89,7 +89,7 @@ curl -F file=@portrait.jpg -F name=Ada -F theme=classic \
 | `file` | Yes | | JPEG, PNG or WEBP. At most 15 MB, 4096x4096 pixels, and 16 megapixels. |
 | `name` | No | `Someone` | At most 100 characters. Non-printable characters are removed. |
 | `theme` | No | `classic` | `classic`, `gold` or `neon`. Unknown values become `classic`. |
-| `font_style` | No | `solid` | Accepted and stored, but the rendered video currently always uses the solid font. |
+| `font_style` | No | `solid` | `hollow` uses the outlined font. Any other value uses the solid font. |
 
 Returns HTTP 202:
 

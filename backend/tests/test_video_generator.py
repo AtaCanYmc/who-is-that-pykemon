@@ -6,6 +6,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from app.services import video_generator
 from app.services.image_processor import generate_black_silhouette
 from app.services.video_generator import generate_reveal_video, render_reveal_text_layer
 
@@ -41,3 +42,30 @@ def test_generate_reveal_video(sample_transparent_image):
     finally:
         if out_path.exists():
             out_path.unlink()
+
+
+def test_generate_reveal_video_applies_font_style(sample_transparent_image, tmp_path, monkeypatch):
+    """
+    Verifies that the requested font style changes the text layer used in the video.
+    """
+    layers = []
+
+    def capture_text_layer(*args, **kwargs):
+        layer = render_reveal_text_layer(*args, **kwargs)
+        layers.append(layer)
+        return layer
+
+    monkeypatch.setattr(video_generator, "render_reveal_text_layer", capture_text_layer)
+    silhouette = generate_black_silhouette(sample_transparent_image)
+
+    for font_style in ("solid", "hollow"):
+        generate_reveal_video(
+            transparent_img=sample_transparent_image,
+            silhouette_img=silhouette,
+            person_name="Charizard",
+            output_path=tmp_path / f"{font_style}.mp4",
+            font_style=font_style,
+        )
+
+    solid_layer, hollow_layer = layers
+    assert not np.array_equal(solid_layer, hollow_layer)

@@ -1,7 +1,7 @@
 {
   "name": "who-is-that-pykemon-root",
   "private": true,
-  "version": "1.5.1",
+  "version": "1.5.2",
   "type": "module",
   "scripts": {
     "prepare": "husky || true",

@@ -1,15 +1,31 @@
 name: Release Desktop Applications
 
+# Releases made by release-please use GITHUB_TOKEN, whose events do not start workflows, so
+# release-please.yml calls this one. There is no `release` trigger: publishing a release with a
+# new tag also pushes the tag, which would build twice.
 on:
-  release:
-    types: [published]
   push:
     tags:
       - 'v*'
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Existing release tag to build, for example v1.2.3'
+        required: true
+        type: string
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag to build, for example v1.2.3'
+        required: true
+        type: string
 
 permissions:
   contents: write
+
+env:
+  # In a called workflow github.ref_name is the caller's branch, so the input comes first.
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   release-tauri:
@@ -29,6 +45,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -54,13 +72,25 @@ jobs:
           npm ci
           npm ci --prefix frontend
 
+      # Given only a tag, tauri-action overwrites the notes of an existing release. Given a release
+      # id, it only uploads assets. The id is empty when a pushed tag has no release yet.
+      - name: Find existing release
+        id: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name == env.RELEASE_TAG) | .id')
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
       - name: Build and package Tauri desktop application
         uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: 'Who is That Pykemon ${{ github.ref_name }}'
+          releaseId: ${{ steps.release.outputs.id }}
+          tagName: ${{ env.RELEASE_TAG }}
+          releaseName: 'Who is That Pykemon ${{ env.RELEASE_TAG }}'
           releaseBody: 'Automated release build with cross-platform desktop bundles.'
           releaseDraft: false
           prerelease: false

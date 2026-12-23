@@ -15,7 +15,7 @@ This document outlines completed milestones and future technical development goa
 ### v1.1.0 · Asynchronous Task Queue & Themes
 - In-memory asynchronous job manager (`/api/jobs`) with status polling.
 - Theme presets: Kanto Classic, Johto Gold, and Cyber Neon.
-- Custom Pokémon font selection: Solid, Hollow, Arcade, and Sans.
+- Badge font selection in the interface: Solid, Hollow, Arcade, and Sans.
 - Automatic disk garbage collection worker for temporary video files.
 
 ### v1.2.0 · Internationalization & Resilience
@@ -31,12 +31,15 @@ This document outlines completed milestones and future technical development goa
 - Dynamic SVG live badge preview component with real-time text layout.
 - Expanded typography styling with custom font families.
 - Locale-aware uppercase text input conversion.
+
+### v1.5.0 · Desktop Packaging & Hardening
 - Cross-platform desktop application packaging with Tauri 2.
-- Interactive showcase and promotional site deployed via GitHub Pages.
+- Project site deployed via GitHub Pages.
+- Upload dimension limits, queue capacity limits, and non-root backend container.
 
 ## Future Milestones
 
-### v1.5.0 · Performance & Export Options
+### Next · Performance & Export Options
 - Hardware-accelerated ONNX inference using ONNX Runtime execution providers (CUDA, CoreML, DirectML).
 - Multi-format video export presets: 16:9 widescreen (1920x1080) and 9:16 vertical (1080x1920) for mobile social platforms.
 - Custom user audio upload option to replace standard reveal jingles.

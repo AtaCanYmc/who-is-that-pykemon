@@ -1,4 +1,5 @@
 import asyncio
+import json
 import sys
 from pathlib import Path
 
@@ -18,6 +19,10 @@ async def test_health_endpoint():
         assert response.status_code == 200
         data = response.json()
         assert data["status"] == "ok"
+
+        # release-please keeps both in step; a mismatch means it stopped updating __version__
+        manifest = Path(__file__).resolve().parents[2] / ".release-please-manifest.json"
+        assert data["version"] == json.loads(manifest.read_text())["."]
 
 
 @pytest.mark.asyncio

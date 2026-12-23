@@ -158,7 +158,9 @@ The first video you render downloads the u2net model to `~/.u2net/`.
 
 The desktop app is the same interface in a native window, built with Tauri 2. It does not include the video renderer, so it needs a running backend.
 
-The installers on the [releases page](https://github.com/AtaCanYmc/who-is-that-pykemon/releases) are built without a backend address and cannot render videos yet. To get a working app, install [Rust](https://rustup.rs) and the [Tauri system dependencies](https://v2.tauri.app/start/prerequisites/), finish the setup above, and build with your backend's address:
+The installers on the [releases page](https://github.com/AtaCanYmc/who-is-that-pykemon/releases) expect a backend at `http://localhost:8000`, so start one on the same computer first, for example with `docker compose up --build -d backend`. Installers up to v1.5.1 were built without a backend address and cannot render videos.
+
+To use a different address, build the app yourself. Install [Rust](https://rustup.rs) and the [Tauri system dependencies](https://v2.tauri.app/start/prerequisites/), finish the setup above, and set the address when you build. Without it, the app has no backend to call:
 
 ```bash
 VITE_API_URL=http://localhost:8000 make desktop-build

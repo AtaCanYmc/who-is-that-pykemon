@@ -58,10 +58,12 @@ jobs:
         uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Vite inlines this at build time; the desktop bundle has no backend of its own.
+          VITE_API_URL: http://localhost:8000
         with:
           tagName: ${{ github.ref_name }}
           releaseName: 'Who is That Pykemon ${{ github.ref_name }}'
-          releaseBody: 'Automated release build with cross-platform desktop bundles.'
+          releaseBody: 'Automated release build with cross-platform desktop bundles. The app needs the backend running at http://localhost:8000.'
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}

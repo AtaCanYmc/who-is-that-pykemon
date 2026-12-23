@@ -1,4 +1,5 @@
 import os
+import unicodedata
 from pathlib import Path
 
 import numpy as np
@@ -40,6 +41,21 @@ def to_turkish_upper(text: str) -> str:
     for lower, upper in tr_map.items():
         text = text.replace(lower, upper)
     return text.upper()
+
+
+def replace_missing_glyphs(text: str, font: ImageFont.FreeTypeFont) -> str:
+    """Replaces accented letters the font cannot draw with their base letter (e.g. 'Ş' to 'S')."""
+
+    def rendered(char: str) -> tuple:
+        return font.getbbox(char), bytes(font.getmask(char))
+
+    # U+FFFF is never a real character, so fonts always draw it as the empty "missing glyph" box.
+    missing = rendered("\uffff")
+    # NFC joins a letter and its separate accent, so they are looked up as one character.
+    return "".join(
+        unicodedata.normalize("NFD", char)[0] if rendered(char) == missing else char
+        for char in unicodedata.normalize("NFC", text)
+    )
 
 
 def render_reveal_text_layer(
@@ -107,6 +123,7 @@ def render_reveal_text_layer(
     if font is None:
         font = ImageFont.load_default()
 
+    display_text = replace_missing_glyphs(display_text, font)
     bbox = draw.textbbox((0, 0), display_text, font=font)
     text_w = bbox[2] - bbox[0]
 

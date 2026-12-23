@@ -6,8 +6,9 @@ The following versions of Who is That Pykemon receive active security updates:
 
 | Version | Supported |
 | :--- | :--- |
+| 1.5.x | Yes |
 | 1.4.x | Yes |
-| 1.3.x | Yes |
+| 1.3.x | No |
 | 1.2.x | No |
 | 1.1.x | No |
 | 1.0.x | No |

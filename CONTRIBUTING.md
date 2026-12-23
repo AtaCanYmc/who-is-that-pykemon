@@ -24,24 +24,28 @@ All contributors must adhere to the [Code of Conduct](CODE_OF_CONDUCT.md). Treat
 - FFmpeg installed locally
 - Git
 
-### Backend Setup
+### Install
+
+Run these from the repository root:
 
 ```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-pytest tests/ -v
+npm ci        # Git hooks, commitlint, Tauri CLI
+make setup    # .venv, backend dependencies, frontend dependencies
 ```
 
-### Frontend Setup
+The pre-commit hook expects the virtual environment at `.venv` in the repository root.
+
+### Run
+
+Start each server in its own terminal:
 
 ```bash
-cd frontend
-npm ci
-npm test
-npm run dev
+cp frontend/.env.example frontend/.env
+make dev-backend     # http://localhost:8000
+make dev-frontend    # http://localhost:5173
 ```
+
+To work on the project site in `docs/`, run `make dev-docs` and open `http://localhost:4000`.
 
 ## Branching Strategy
 
@@ -73,6 +77,10 @@ Husky and commitlint validate commit messages automatically on git commit.
 
 ## Testing Guidelines
 
+Backend tests render real video, so they need FFmpeg. The first run downloads the u2net model to `~/.u2net/`. The frontend check is a TypeScript type check.
+
+Markdown files are linted for broken relative links, em-dashes, and marketing buzzwords. Run `make lint-docs` after editing them.
+
 Run verification commands before pushing commits:
 
 ```bash
@@ -103,3 +111,5 @@ Verify that linters report no issues:
 3. Fill out the pull request template completely.
 4. Verify that all GitHub Actions CI checks pass.
 5. Address review feedback with atomic commits.
+
+Do not edit `CHANGELOG.md` or version numbers. release-please updates them from commit messages.

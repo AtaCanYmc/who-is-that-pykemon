@@ -2,7 +2,7 @@
 
 # Backend Service · Who is That Pykemon
 
-FastAPI video generation backend powered by `rembg` (u2net ONNX session), Pillow, MoviePy, and NumPy. Isolates subjects from uploaded images, synthesizes jet-black silhouettes, and renders customized video reveal clips with synchronized audio.
+FastAPI video generation backend powered by `rembg` (u2net ONNX session), Pillow, MoviePy, and NumPy. Isolates subjects from uploaded images, synthesizes jet-black silhouettes, and renders customized video reveal clips with audio.
 
 ## Table of Contents
 
@@ -11,6 +11,7 @@ FastAPI video generation backend powered by `rembg` (u2net ONNX session), Pillow
 - [Quick Start](#quick-start)
 - [API Reference](#api-reference)
 - [Environment Configuration](#environment-configuration)
+- [Assets](#assets)
 - [Testing](#testing)
 
 ## Architecture
@@ -49,19 +50,14 @@ backend/
 
 ## Quick Start
 
+Run from the repository root:
+
 ```bash
-# 1. Create and activate virtual environment
-python -m venv .venv
-source .venv/bin/activate
-
-# 2. Install dependencies
-pip install -r requirements.txt
-
-# 3. Start development server
-uvicorn app.main:app --reload --port 8000
+make install-backend    # Creates .venv and installs dependencies
+make dev-backend        # http://localhost:8000 with hot reload
 ```
 
-The API documentation is accessible at `http://localhost:8000/docs`.
+Interactive API documentation is at `http://localhost:8000/docs`. The first render downloads the u2net model to `~/.u2net/`; after that the service works offline.
 
 ## API Reference
 
@@ -83,23 +79,25 @@ Returns array of supported themes (`classic`, `gold`, `neon`).
 
 ### Submit Video Job (Async)
 
-```http
-POST /api/jobs
-Content-Type: multipart/form-data
-
-file: <binary image>
-name: "Pikachu"
-theme: "classic"
-font_style: "solid"
+```bash
+curl -F file=@portrait.jpg -F name=Ada -F theme=classic \
+  http://localhost:8000/api/jobs
 ```
 
-Returns HTTP 202 with `job_id`:
+| Field | Required | Default | Rules |
+| :--- | :--- | :--- | :--- |
+| `file` | Yes | | JPEG, PNG or WEBP. At most 15 MB, 4096x4096 pixels, and 16 megapixels. |
+| `name` | No | `Someone` | At most 100 characters. Non-printable characters are removed. |
+| `theme` | No | `classic` | `classic`, `gold` or `neon`. Unknown values become `classic`. |
+| `font_style` | No | `solid` | Accepted and stored, but the rendered video currently always uses the solid font. |
+
+Returns HTTP 202:
 
 ```json
 {
-  "job_id": "4a7f8e81-...",
-  "status": "queued",
-  "message": "Job queued for processing."
+  "job_id": "4a7f8e81c0d94c0e9d0f6f0b8f3f2a11",
+  "status": "QUEUED",
+  "message": "Job queued..."
 }
 ```
 
@@ -109,7 +107,27 @@ Returns HTTP 202 with `job_id`:
 GET /api/jobs/{job_id}
 ```
 
-Returns processing state and progress percentage (0 to 100). When `status == "completed"`, provides `download_url`.
+```json
+{
+  "job_id": "4a7f8e81c0d94c0e9d0f6f0b8f3f2a11",
+  "status": "COMPLETED",
+  "progress": 100,
+  "message": "Video generated successfully!",
+  "download_url": "/api/jobs/4a7f8e81c0d94c0e9d0f6f0b8f3f2a11/download",
+  "error": null
+}
+```
+
+| Status | Progress |
+| :--- | :--- |
+| `QUEUED` | 5 |
+| `REMOVING_BACKGROUND` | 30 |
+| `GENERATING_SILHOUETTE` | 60 |
+| `RENDERING_VIDEO` | 85 |
+| `COMPLETED` | 100, with `download_url` set |
+| `FAILED` | 0, with `error` set |
+
+Jobs live in memory, so a restart loses them. Finished jobs are eligible for cleanup after 15 minutes.
 
 ### Download Rendered Video
 
@@ -117,29 +135,51 @@ Returns processing state and progress percentage (0 to 100). When `status == "co
 GET /api/jobs/{job_id}/download
 ```
 
-Streams the rendered MP4 file with sanitized RFC 5987 `Content-Disposition` headers.
+Returns the MP4. The `Content-Disposition` header carries an ASCII filename and a UTF-8 one (RFC 5987), so names with Turkish or other non-ASCII characters download correctly.
 
 ### Legacy Synchronous Render
 
 ```http
 POST /generate-video
-Content-Type: multipart/form-data
 ```
 
-Renders and directly streams the completed video clip in a single request.
+Takes the same fields as `/api/jobs` and returns the MP4 in the same request. It bypasses the job queue and its limits, so prefer `/api/jobs`.
+
+### Errors
+
+Errors return JSON with a `detail` message.
+
+| Code | Cause |
+| :--- | :--- |
+| 400 | Empty, unsupported, oversized in pixels, or corrupted image; name too long; video not ready or expired |
+| 404 | Unknown or expired job |
+| 413 | File larger than 15 MB |
+| 422 | `file` is missing |
+| 500 | Rendering failed in `/generate-video` |
+| 503 | The queue already holds `MAX_QUEUED_JOBS` unfinished jobs |
 
 ## Environment Configuration
 
+Variables are read from the process environment. `.env` files are not loaded.
+
 | Variable | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `TEMP_DIR` | string | `/tmp/who_is_that_pykemon` | Directory for temporary video renders and job scratch files. |
+| `ALLOWED_ORIGINS` | string | `*` | Comma-separated CORS origins. Credentials are allowed only when this is not `*`. |
+| `MAX_CONCURRENT_JOBS` | integer | `3` | Jobs processed at the same time. |
+| `MAX_QUEUED_JOBS` | integer | `20` | Unfinished jobs accepted before returning 503. |
+| `TEMP_DIR` | string | `/tmp/who_is_that_pykemon` | Directory for rendered videos. Files older than 15 minutes are deleted every 5 minutes. |
+
+## Assets
+
+At startup, `ensure_assets()` creates a background image if `assets/background.png` is missing, and a chiptune track if neither `assets/whos_that_pokemon.mp3` nor `.wav` exists.
 
 ## Testing
 
-```bash
-# Run test suite
-pytest tests/ -v
+Run from the repository root:
 
-# Run with coverage report
-pytest tests/ -v --cov=app --cov-report=term-missing
+```bash
+make test-backend                                   # Full suite with coverage
+.venv/bin/pytest backend/tests/test_api.py -v       # One file
 ```
+
+Tests render real video, so they need FFmpeg and the u2net model.

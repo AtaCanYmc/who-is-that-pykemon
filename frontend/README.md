@@ -2,7 +2,7 @@
 
 # Frontend PWA · Who is That Pykemon
 
-Progressive Web Application built with React 18, TypeScript, Vite, and Tailwind CSS. Provides client-side image capture, live SVG badge previews, audio effects via the Web Audio API, internationalization, and video sharing through the Web Share API.
+Progressive Web Application built with React 19, TypeScript, Vite, and Tailwind CSS. Provides client-side image capture, live SVG badge previews, audio effects via the Web Audio API, internationalization, and video sharing through the Web Share API.
 
 <p align="center">
   <img src="../docs/images/desktop-preview.png" alt="Who is That Pykemon Frontend Interface" width="90%" />
@@ -15,6 +15,7 @@ Progressive Web Application built with React 18, TypeScript, Vite, and Tailwind 
 - [Quick Start](#quick-start)
 - [Component Structure](#component-structure)
 - [Environment Configuration](#environment-configuration)
+- [Translations](#translations)
 - [Build & Verification](#build--verification)
 
 ## Architecture
@@ -32,7 +33,7 @@ frontend/
 │   ├── components/
 │   │   ├── BottomActionBar.tsx   # Action controls (generate, share, download)
 │   │   ├── ImageCropper.tsx      # Client-side image cropping and adjustment
-│   │   ├── LanguageSelector.tsx  # Locale selector (English, Turkish)
+│   │   ├── LanguageSelector.tsx  # Locale selector (English, Turkish, French)
 │   │   ├── LiveBadgePreview.tsx  # Dynamic SVG badge renderer
 │   │   ├── ProgressStepper.tsx   # Multi-stage generation progress indicator
 │   │   └── ThemeSelector.tsx     # Theme and font style configuration
@@ -74,7 +75,13 @@ The application runs at `http://localhost:5173`.
 
 | Variable | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `VITE_API_URL` | string | `http://localhost:8000` | Backend API base URL for job submission and video streaming. |
+| `VITE_API_URL` | string | empty (same origin) | Backend base URL. Read at build time, so rebuild after changing it. |
+
+`.env.example` sets it to `http://localhost:8000` for local development. There is no Vite proxy, so without it the dev server cannot reach the backend.
+
+## Translations
+
+Interface text lives in `src/i18n/translations.ts`. A new key must be added to `tr`, `en` and `fr`, or the type check fails.
 
 ## Build & Verification
 

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="24 0 400 440" role="img" aria-label="Pykemon, a blue and yellow cartoon python">
+  <g stroke="#14213d" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M300 372C392 368 392 296 346 268" fill="none" stroke-width="50"/>
+    <path d="M300 372C392 368 392 296 346 268" fill="none" stroke="#2a75bb" stroke-width="34"/>
+    <path d="M356 286C318 280 300 246 314 206C352 218 374 248 356 286Z" fill="#ffcb05" stroke-width="8"/>
+    <ellipse cx="196" cy="378" rx="152" ry="50" fill="#2a75bb" stroke-width="8"/>
+    <path d="M70 392C120 424 270 424 322 392" fill="none" stroke="#ffcb05" stroke-width="13"/>
+    <ellipse cx="192" cy="324" rx="114" ry="44" fill="#3b8bd4" stroke-width="8"/>
+    <path d="M100 336C140 362 246 362 284 336" fill="none" stroke="#ffcb05" stroke-width="12"/>
+    <path d="M206 318C96 288 118 222 172 204C214 190 214 168 204 140" fill="none" stroke-width="86"/>
+    <path d="M206 318C96 288 118 222 172 204C214 190 214 168 204 140" fill="none" stroke="#3b8bd4" stroke-width="70"/>
+    <path d="M192 306C124 284 136 238 184 220C224 204 230 186 224 160" fill="none" stroke="#ffcb05" stroke-width="24"/>
+    <path d="M142 74C112 60 98 34 104 8C140 12 168 32 176 58Z" fill="#ffcb05" stroke-width="8"/>
+    <path d="M262 58C270 32 298 12 334 8C340 34 326 60 296 74Z" fill="#ffcb05" stroke-width="8"/>
+    <path d="M219 44C284 44 322 76 322 116C322 158 278 180 219 180C160 180 116 158 116 116C116 76 154 44 219 44Z" fill="#3b8bd4" stroke-width="8"/>
+    <path d="M219 122C262 122 296 128 308 144C292 168 260 176 219 176C178 176 146 168 130 144C142 128 176 122 219 122Z" fill="#ffe27a" stroke="none"/>
+    <path d="M212 158V188L202 202M212 188L224 202" fill="none" stroke="#e3241b" stroke-width="7"/>
+    <path d="M176 146C190 164 206 164 219 152C232 164 248 164 262 146" fill="none" stroke-width="7"/>
+    <ellipse cx="172" cy="104" rx="16" ry="20" fill="#14213d" stroke="none"/>
+    <ellipse cx="266" cy="104" rx="16" ry="20" fill="#14213d" stroke="none"/>
+    <circle cx="178" cy="96" r="6" fill="#fff" stroke="none"/>
+    <circle cx="272" cy="96" r="6" fill="#fff" stroke="none"/>
+  </g>
+</svg>

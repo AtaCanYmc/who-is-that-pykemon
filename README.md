@@ -1,261 +1,191 @@
 <p align="center">
-  <img src="docs/images/banner.png" alt="Who is That Pykemon Banner" width="100%" />
+  <a href="https://atacanymc.github.io/who-is-that-pykemon/"><img src="docs/media/reveal.webp" alt="Sample clip: the black silhouette of a cartoon python, then the full-color python under the words It's Pykemon" width="820" /></a>
+</p>
+
+<h1 align="center">Who is That Pykemon?</h1>
+
+<p align="center">
+  Upload a portrait, type a name, and get the silhouette-and-reveal clip from the 90s TV break as a 1080p video.
 </p>
 
 <p align="center">
-  <a href="https://atacanymc.github.io/who-is-that-pykemon/"><img src="https://img.shields.io/badge/GitHub%20Pages-Live%20Showcase-brightgreen?style=flat&logo=github" alt="GitHub Pages Showcase" /></a>
-  <a href="https://github.com/AtaCanYmc/who-is-that-pykemon/actions/workflows/ci.yml"><img src="https://github.com/AtaCanYmc/who-is-that-pykemon/actions/workflows/ci.yml/badge.svg" alt="CI Pipeline Status" /></a>
-  <img src="https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/React-20232A?style=flat&logo=react&logoColor=61DAFB" alt="React" />
-  <img src="https://img.shields.io/badge/TypeScript-007ACC?style=flat&logo=typescript&logoColor=white" alt="TypeScript" />
-  <img src="https://img.shields.io/badge/Vite-646CFF?style=flat&logo=vite&logoColor=white" alt="Vite" />
-  <img src="https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white" alt="Docker" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=flat" alt="MIT License" /></a>
+  <a href="https://github.com/AtaCanYmc/who-is-that-pykemon/actions/workflows/ci.yml"><img src="https://github.com/AtaCanYmc/who-is-that-pykemon/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
+  <a href="https://github.com/AtaCanYmc/who-is-that-pykemon/releases"><img src="https://img.shields.io/github/v/release/AtaCanYmc/who-is-that-pykemon" alt="Latest release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/AtaCanYmc/who-is-that-pykemon" alt="MIT License" /></a>
 </p>
 
 <p align="center">
-  <a href="https://vercel.com/new/clone?repository-url=https://github.com/AtaCanYmc/who-is-that-pykemon&env=VITE_API_URL&envDescription=Backend%20API%20URL%20for%20video%20generation">
-    <img src="https://vercel.com/button" alt="Deploy with Vercel" />
-  </a>
+  <a href="https://atacanymc.github.io/who-is-that-pykemon/">Try the preview</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#api">API</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-Asynchronous video synthesis engine and Progressive Web App that generates Pokemon commercial transition reveal meme videos from portrait images using neural network background isolation, procedural audio composition, and MoviePy.
+The clip above was rendered by this project's video compositor from [a drawing of our mascot](docs/images/mascot.svg).
 
-## Table of Contents
+- **Self-hosted.** Photos go to the server you run and nowhere else. Finished videos are deleted within about 20 minutes.
+- **Works offline.** Once the background-removal model is downloaded, rendering needs no network and no GPU.
+- **Web app and API.** An installable web app in English, Turkish and French, on top of a small REST API.
+- **Three themes.** Kanto Classic, Johto Gold and Cyber Neon change the colors of the reveal text.
 
-- [System Architecture](#system-architecture)
-- [Quick Start (Docker)](#quick-start-docker)
-- [Technical Mechanics](#technical-mechanics)
-- [Local Development Setup](#local-development-setup)
-- [Desktop Application (Tauri)](#desktop-application-tauri)
-- [API Reference](#api-reference)
-- [Configuration](#configuration)
-- [Technical FAQ](#technical-faq)
-- [Testing & Verification](#testing--verification)
-- [Repository Structure](#repository-structure)
-- [Governance & Security](#governance--security)
+## Quick start
 
-## System Architecture
-
-![Who is That Pykemon System Architecture](docs/images/architecture.svg)
-
-## Quick Start (Docker)
-
-Launch the complete application stack including backend video synthesis and frontend PWA:
+You need Docker with Compose.
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/AtaCanYmc/who-is-that-pykemon.git
 cd who-is-that-pykemon
-
-# 2. Initialize environment configuration
-cp .env.example .env
-
-# 3. Build and launch services in background
 docker compose up --build -d
-
-# 4. Verify backend health
-curl -f http://localhost:8000/health
 ```
 
-Access the user interfaces:
-- Frontend PWA: `http://localhost:3000`
-- Backend REST API: `http://localhost:8000`
-- Interactive OpenAPI Docs: `http://localhost:8000/docs`
+The first build takes a while because it downloads the u2net model into the backend image. Then open:
 
-## Technical Mechanics
+| Address | What it is |
+| :--- | :--- |
+| `http://localhost:3000` | Web app |
+| `http://localhost:8000/docs` | Interactive API documentation |
+| `http://localhost:8000/health` | Health check |
 
-### 1. Neural Subject Isolation & Silhouette Generation
-- The service processes portrait images using `rembg` backed by the `u2net` ONNX model.
-- An alpha channel transfer function solidifies subject boundaries to prevent semitransparent halos.
-- A secondary image processor derives a jet-black silhouette (`RGB: 0, 0, 0`) while preserving the exact alpha transparency mask of the isolated character.
+Stop everything with `docker compose down`.
 
-### 2. Timeline Video Composition (MoviePy)
-The output video is rendered at 1920x1080 resolution at 24 frames per second with H.264 video and AAC audio encoding:
-- **Stage 1 (0.0s to 3.3s)**: Jet-black silhouette displayed over rotating rayburst background accompanied by teaser music.
-- **Stage 2 (3.3s to 6.77s)**: Full-color character reveal accompanied by announcement text banner (*"IT'S [NAME]!"*) and victory fanfare.
-- Custom fonts (Solid, Hollow, Arcade, Sans) and theme palettes (Kanto Classic, Johto Gold, Cyber Neon) are rendered dynamically with dual stroke passes.
+## How it works
 
-### 3. Asynchronous Job Queue & Temporary Storage
-- Video rendering is compute-intensive. To prevent HTTP connection timeouts, clients submit requests to `/api/jobs` and poll job status at 500ms intervals.
-- Temporary video files are tracked with unique identifiers in `TEMP_DIR`.
-- A background garbage collection thread scans `TEMP_DIR` every 5 minutes and deletes files older than 15 minutes.
+![Architecture: the web app posts a photo to the FastAPI job queue, which removes the background with rembg, builds a silhouette, renders with MoviePy and serves the MP4](docs/images/architecture.svg)
 
-### 4. Internationalization & Character Sanitization
-- Filenames containing Turkish and international Unicode characters are encoded according to RFC 5987. Both ASCII fallbacks and UTF-8 encoded names are provided in the `Content-Disposition` header.
-- The frontend provides locale support for English and Turkish with uppercase normalization.
+1. **Validate.** The backend accepts JPEG, PNG and WEBP up to 15 MB, 4096 pixels per side, and 16 megapixels.
+2. **Cut out the subject.** `rembg` runs the u2net model on the CPU, then the edges are firmed up so the subject has no translucent halo.
+3. **Make the silhouette.** The same outline is filled with solid black.
+4. **Render.** MoviePy and FFmpeg produce a 1920x1080, 24 fps H.264 MP4 with AAC audio.
 
-## Local Development Setup
+| Time | On screen |
+| :--- | :--- |
+| 0 to 3.3 s | Black silhouette |
+| 3.3 to 6.77 s | Full-color subject with "IT'S [NAME]!" |
 
-### Prerequisites
-- Python 3.11 or later
-- Node.js 20 or later with npm
-- FFmpeg installed and available in `$PATH`
+Rendering takes longer than a web request should, so the API queues each job and the client polls for progress.
 
-### Backend Service
+## API
+
+Submit a photo. The response has a `job_id`:
 
 ```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+curl -F file=@portrait.jpg -F name=Ada -F theme=classic \
+  http://localhost:8000/api/jobs
 ```
 
-Refer to [backend/README.md](backend/README.md) for module details.
-
-### Frontend Application
+Poll until `status` is `COMPLETED`, then download the video:
 
 ```bash
-cd frontend
-npm ci
-npm run dev
+curl http://localhost:8000/api/jobs/JOB_ID
+curl -o reveal.mp4 http://localhost:8000/api/jobs/JOB_ID/download
 ```
 
-Refer to [frontend/README.md](frontend/README.md) for UI architecture.
+| Method | Path | Purpose |
+| :--- | :--- | :--- |
+| `POST` | `/api/jobs` | Queue a video |
+| `GET` | `/api/jobs/{job_id}` | Check progress |
+| `GET` | `/api/jobs/{job_id}/download` | Download the MP4 |
+| `GET` | `/api/themes` | List themes |
+| `GET` | `/health` | Check status and version |
+| `POST` | `/generate-video` | Render in a single request (legacy) |
 
-## Desktop Application (Tauri)
-
-The project includes a native cross-platform desktop wrapper built with Tauri 2 and Rust, packaging the React frontend for macOS, Windows, and Linux.
-
-<p align="center">
-  <img src="docs/images/desktop-preview.png" alt="Who is That Pykemon Native Desktop Application Interface" width="90%" />
-</p>
-
-### Desktop Prerequisites
-- Rust and Cargo (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`)
-- Platform-specific build tools (Xcode CLI tools on macOS, build-essential/webkit2gtk on Linux, Visual Studio C++ Build Tools on Windows)
-
-### Desktop Development & Packaging
-
-```bash
-# Run desktop app in development mode with hot reloading
-make desktop-dev
-# Alternatively via npm:
-npm run desktop:dev
-
-# Build production desktop installers (.app / .dmg on macOS, .msi / .exe on Windows, .deb / .AppImage on Linux)
-make desktop-build
-# Alternatively via npm:
-npm run desktop:build
-```
-
-Configuration and native window controls are defined in [src-tauri/tauri.conf.json](src-tauri/tauri.conf.json).
-
-## API Reference
-
-### Core Endpoints
-
-| Method | Path | Description | Response |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/health` | Service health status and version | `{"status": "ok", ...}` |
-| `GET` | `/api/themes` | List of supported visual themes | Array of theme objects |
-| `POST` | `/api/jobs` | Submit video synthesis job | `HTTP 202` with `job_id` |
-| `GET` | `/api/jobs/{job_id}` | Poll processing state and progress | Job status object |
-| `GET` | `/api/jobs/{job_id}/download` | Download completed MP4 video | `video/mp4` stream |
-| `POST` | `/generate-video` | Synchronous legacy video generation | Direct `video/mp4` stream |
-
-### Job Creation Request
-
-```http
-POST /api/jobs HTTP/1.1
-Content-Type: multipart/form-data
-
-file: <binary image file (JPEG, PNG, WEBP, max 15MB)>
-name: "Bulbasaur"
-theme: "classic"
-font_style: "solid"
-```
+Fields, statuses and error codes are in the [backend documentation](backend/README.md#api-reference).
 
 ## Configuration
 
-Environment variables can be supplied via `.env` or system environment:
+The backend reads these from its process environment. It does not load `.env` files.
 
-| Variable | Target | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `TEMP_DIR` | Backend | `/tmp/who_is_that_pykemon` | Directory for intermediate renders and job outputs. |
-| `VITE_API_URL` | Frontend | `http://localhost:8000` | Target URL for backend API requests. |
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `ALLOWED_ORIGINS` | `*` | Comma-separated origins allowed by CORS. Set this before exposing the API. |
+| `MAX_CONCURRENT_JOBS` | `3` | Videos rendered at the same time |
+| `MAX_QUEUED_JOBS` | `20` | Unfinished jobs allowed before the API returns 503 |
+| `TEMP_DIR` | `/tmp/who_is_that_pykemon` | Where finished videos are kept until cleanup |
 
-## Technical FAQ
+The frontend has one build-time variable, `VITE_API_URL`, the address of the backend. When it is empty, the web app calls its own origin.
 
-### How does the service operate if asset files are missing?
-The backend includes a procedural asset generator in `app/utils/assets_init.py`. If `background.png` or `whos_that_pokemon.mp3` are missing from `backend/assets/`, the service generates a geometric rayburst canvas and an 8-bit chiptune audio track using Pillow, NumPy, and SciPy.
+Docker Compose sets `TEMP_DIR` and `VITE_API_URL` in [docker-compose.yml](docker-compose.yml). Edit that file to change them or to add the others.
 
-### Can video generation run completely offline?
-Yes. On initial execution, `rembg` downloads the `u2net.onnx` weights into the user cache directory (`~/.u2net/`). Subsequent executions run entirely offline with no external network calls.
+The API has no authentication or rate limiting. Put it behind a proxy that provides both before making it public.
 
-### What are the compute requirements for video rendering?
-Video synthesis runs on CPU using FFmpeg and ONNX Runtime. A dual-core modern CPU processes a 6.77-second video in approximately 2 to 5 seconds. Systems must have at least 2 GB of available RAM for image tensor transformations.
+## Deploy
 
-### How does disk cleanup prevent storage exhaustion?
-The application initializes a background worker on startup. The worker executes every 5 minutes and unlinks files in `TEMP_DIR` with modification timestamps older than 900 seconds.
-
-## Testing & Verification
-
-Run automated test suites across subsystems:
+CI publishes both images from `main`:
 
 ```bash
-# Backend pytest suite with coverage
-pytest backend/tests/ -v --cov=backend/app
-
-# Frontend type checking and production build
-npm test --prefix frontend
-npm run build --prefix frontend
+docker pull ghcr.io/atacanymc/who-is-that-pykemon-backend:latest
+docker pull ghcr.io/atacanymc/who-is-that-pykemon-frontend:latest
 ```
 
-## Repository Structure
+The published frontend image calls its own origin, and its Nginx config forwards `/api/` to a host named `backend` on port 8000.
 
-```text
-who-is-that-pykemon/
-├── backend/                  # FastAPI video rendering service
-│   ├── app/                  # Application routes, services, and utilities
-│   ├── assets/               # Fonts, audio files, and background images
-│   ├── tests/                # Pytest unit and integration test suite
-│   ├── Dockerfile            # Multi-stage Python backend container
-│   ├── requirements.txt      # Python dependencies
-│   └── README.md             # Scoped backend documentation
-├── frontend/                 # React 18 TypeScript PWA
-│   ├── src/                  # Components, i18n translations, sound utilities
-│   ├── public/               # Static icons and PWA manifest
-│   ├── Dockerfile            # Multi-stage Nginx frontend container
-│   ├── package.json          # Node dependencies and scripts
-│   ├── vite.config.ts        # Vite and PWA configuration
-│   └── README.md             # Scoped frontend documentation
-├── src-tauri/                # Tauri 2 native desktop application wrapper
-│   ├── src/                  # Rust entry point (main.rs, lib.rs)
-│   ├── icons/                # Multi-platform app icons (macOS, Windows, Linux)
-│   ├── Cargo.toml            # Rust dependencies and package configuration
-│   └── tauri.conf.json       # Tauri window and build configuration
-├── docs/                     # GitHub Pages promotional site and documentation
-│   ├── index.html            # Interactive showcase landing page
-│   ├── style.css             # Modern semantic stylesheet with dark mode
-│   ├── app.js                # Live badge preview and Web Audio retro chiptune
-│   ├── assets/               # Fonts, favicons, and manifest icons
-│   └── images/               # Documentation banner and diagrams
-├── scripts/                  # Governance, grounding, and anti-slop linters
-├── .github/
-│   ├── workflows/            # GitHub Actions CI, release, and governance automation
-│   ├── ISSUE_TEMPLATE/       # Structured issue forms (bug report, feature request)
-│   ├── PULL_REQUEST_TEMPLATE/# Pull request verification checklist
-│   └── CODEOWNERS            # Pull request review routing
-├── .editorconfig             # Cross-editor formatting specifications
-├── .env.example              # Sample environment configuration template
-├── .gitattributes            # Line ending normalization and asset tags
-├── .gitignore                # Git ignore rules
-├── .markdownlint.json        # Markdown linting configuration
-├── .pre-commit-config.yaml   # Pre-commit git hook configuration
-├── .pre-commit-hooks.yaml    # Reusable pre-commit hook definitions
-├── CONTRIBUTING.md           # Contribution workflow and commit conventions
-├── LICENSE                   # MIT open-source license
-├── Makefile                  # Developer workflow automation targets
-├── ROADMAP.md                # Version milestones and technical roadmap
-├── SECURITY.md               # Vulnerability disclosure policies
-└── docker-compose.yml        # Multi-container orchestration definition
+You can also host the web app on Vercel, with `VITE_API_URL` pointing at a backend you run elsewhere:
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/AtaCanYmc/who-is-that-pykemon&env=VITE_API_URL&envDescription=Backend%20API%20URL%20for%20video%20generation)
+
+## Develop without Docker
+
+You need Python 3.11 or later, Node.js 20 or later, and FFmpeg on your `PATH`. Debian and Ubuntu also need `libgl1` and `libglib2.0-0`.
+
+```bash
+npm ci
+make setup
+cp frontend/.env.example frontend/.env
 ```
 
-## Governance & Security
+Start each server in its own terminal:
 
-- **Contributing**: Review [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming and Conventional Commit specifications.
-- **Security**: Review [SECURITY.md](SECURITY.md) for vulnerability reporting channels and SLA commitments.
-- **Roadmap**: Review [ROADMAP.md](ROADMAP.md) for completed and planned milestones.
-- **License**: Released under the [MIT License](LICENSE).
+```bash
+make dev-backend     # http://localhost:8000
+make dev-frontend    # http://localhost:5173
+```
+
+The first video you render downloads the u2net model to `~/.u2net/`.
+
+| Command | What it does |
+| :--- | :--- |
+| `make test` | Backend tests and frontend type check |
+| `make lint` | Ruff and documentation checks |
+| `make format` | Fix and format the backend |
+| `make dev-docs` | Serve the project site on port 4000 |
+| `make help` | List every command |
+
+## Desktop app
+
+<p align="center">
+  <img src="docs/images/desktop-preview.png" alt="The desktop app window with a photo drop area, name field, theme choices and a Generate Video button" width="820" />
+</p>
+
+The desktop app is the same interface in a native window, built with Tauri 2. It does not include the video renderer, so it needs a running backend.
+
+The installers on the [releases page](https://github.com/AtaCanYmc/who-is-that-pykemon/releases) are built without a backend address and cannot render videos yet. To get a working app, install [Rust](https://rustup.rs) and the [Tauri system dependencies](https://v2.tauri.app/start/prerequisites/), finish the setup above, and build with your backend's address:
+
+```bash
+VITE_API_URL=http://localhost:8000 make desktop-build
+```
+
+If macOS says a downloaded app is damaged, that is its quarantine flag on an unsigned app. If you trust the download, clear the flag:
+
+```bash
+xattr -cr "/Applications/Who is That Pykemon.app"
+```
+
+## Repository layout
+
+| Path | Contents |
+| :--- | :--- |
+| [backend/](backend/README.md) | FastAPI service, job queue, rendering pipeline, tests |
+| [frontend/](frontend/README.md) | React 19 and TypeScript web app |
+| [src-tauri/](src-tauri/tauri.conf.json) | Desktop wrapper |
+| [docs/](docs/index.html) | Project site, served by GitHub Pages |
+| [scripts/](scripts/verify-grounding.py) | Documentation linters |
+
+## Project
+
+- [Contributing guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md) for private vulnerability reports
+- [Roadmap](ROADMAP.md) and [changelog](CHANGELOG.md)
+
+The code is released under the [MIT License](LICENSE).
+
+This is an unofficial fan parody. Pokémon and Pokémon character names are trademarks of Nintendo, Creatures Inc. and Game Freak, who are not affiliated with this project.

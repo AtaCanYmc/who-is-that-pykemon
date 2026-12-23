@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.2](https://github.com/AtaCanYmc/who-is-that-pykemon/compare/v1.5.1...v1.5.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* apply hollow font and set desktop backend address ([f587466](https://github.com/AtaCanYmc/who-is-that-pykemon/commit/f5874660985ae37841e8f34f938b2a67877a655b))
+* **backend:** apply font style to rendered reveal videos ([b415cac](https://github.com/AtaCanYmc/who-is-that-pykemon/commit/b415cacecee84c3f647e0331bcef480f3436f3a5))
+* **backend:** draw base letter when the reveal font lacks a glyph ([b5183fe](https://github.com/AtaCanYmc/who-is-that-pykemon/commit/b5183fed06cab55dab40660b6d87950243f66a05))
+* **backend:** draw base letter when the reveal font lacks a glyph ([4d80df8](https://github.com/AtaCanYmc/who-is-that-pykemon/commit/4d80df8b0f3f5651755ca83359bcbd2275275662))
+* **desktop:** build installers with a local backend address ([46f74db](https://github.com/AtaCanYmc/who-is-that-pykemon/commit/46f74db46df53931d19d970af6d74d78625dd80a))
+
+
+### Documentation
+
+* add AGENTS.md for project overview and setup instructions ([59ad53b](https://github.com/AtaCanYmc/who-is-that-pykemon/commit/59ad53b2a0bb92e3ff17d264e19ef0ad02cbbd57))
+* add sample reveal clip to project site ([5b0be24](https://github.com/AtaCanYmc/who-is-that-pykemon/commit/5b0be246a09ab1f9bb2272404d55666d48e33eae))
+* rebuild project site and documentation ([a79a0d8](https://github.com/AtaCanYmc/who-is-that-pykemon/commit/a79a0d8efe592de2e40235d353a27b04a0abb827))
+* rebuild project site and documentation ([75999a1](https://github.com/AtaCanYmc/who-is-that-pykemon/commit/75999a1c7f5b1bf0ed11ba5d9d8d9b957fca3ade))
+* replace mermaid architecture diagram with editorial SVG ([51bf2e2](https://github.com/AtaCanYmc/who-is-that-pykemon/commit/51bf2e248e2fa88e62f86beb8624990bf7f25815))
+
 ## [1.5.1](https://github.com/AtaCanYmc/who-is-that-pykemon/compare/v1.5.0...v1.5.1) (2026-11-18)
 
 

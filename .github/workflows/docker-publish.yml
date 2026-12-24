@@ -1,11 +1,19 @@
 name: Build and Publish Docker Containers (GHCR)
 
+# Releases made by release-please use GITHUB_TOKEN, whose events do not start workflows, so
+# release-please.yml calls this one with the new tag. The tag trigger covers tags pushed by hand.
 on:
   push:
     branches:
       - main
     tags:
       - 'v*.*.*'
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Existing release tag to publish, for example v1.2.3'
+        required: true
+        type: string
   workflow_dispatch:
 
 env:
@@ -22,6 +30,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -33,10 +43,14 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # In a called workflow github.ref is the caller's branch, so the tags come from the checked-out
+      # release tag. `latest` is left to the main push, so a release cannot move it backwards.
       - name: Extract metadata for Backend
         id: meta
         uses: docker/metadata-action@v6
         with:
+          context: ${{ inputs.tag && 'git' || 'workflow' }}
+          flavor: latest=${{ inputs.tag && 'false' || 'auto' }}
           images: ${{ env.REGISTRY }}/${{ github.repository }}-backend
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
@@ -66,6 +80,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -77,10 +93,14 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # In a called workflow github.ref is the caller's branch, so the tags come from the checked-out
+      # release tag. `latest` is left to the main push, so a release cannot move it backwards.
       - name: Extract metadata for Frontend
         id: meta
         uses: docker/metadata-action@v6
         with:
+          context: ${{ inputs.tag && 'git' || 'workflow' }}
+          flavor: latest=${{ inputs.tag && 'false' || 'auto' }}
           images: ${{ env.REGISTRY }}/${{ github.repository }}-frontend
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}

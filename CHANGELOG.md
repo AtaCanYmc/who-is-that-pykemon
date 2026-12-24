@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.3](https://github.com/AtaCanYmc/who-is-that-pykemon/compare/v1.5.2...v1.5.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* **backend:** report the released version in /health ([cf8575f](https://github.com/AtaCanYmc/who-is-that-pykemon/commit/cf8575f3def35203492cc96a542304115110d3e8))
+* **backend:** report the released version in /health ([3592813](https://github.com/AtaCanYmc/who-is-that-pykemon/commit/3592813d2a1e66cf8d44dad3d7c7a58e4f224328))
+* **ci:** publish versioned Docker images for automated releases ([#50](https://github.com/AtaCanYmc/who-is-that-pykemon/issues/50)) ([571c39d](https://github.com/AtaCanYmc/who-is-that-pykemon/commit/571c39da6c67b4e248925dd35dc1ad8a9a274cbd))
+
 ## [1.5.2](https://github.com/AtaCanYmc/who-is-that-pykemon/compare/v1.5.1...v1.5.2) (2026-12-23)
 
 
